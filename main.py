@@ -3,11 +3,96 @@ import google.generativeai as genai
 import json
 import os
 
-from Geospatial.geospatial_service import execute_tool
+from tools import (
+    load_river,
+    load_agricultural_land_data,
+    calculate_buffer,
+    perform_intersection,
+    calculate_area
+)
 
-# Configure Gemini - use environment variable for security
-api_key = os.getenv("GEMINI_API_KEY", "AIzaSyBcrGJDW0kWQYku_tw2oh9lzJevMBlqs3M")  # fallback for now
-genai.configure(api_key=api_key)
+def execute_tool(tool_name: str, tool_args: dict):
+    """Execute geospatial tools based on tool name and arguments"""
+    if tool_name == "load_river":
+        return load_river(tool_args.get("river_name"))
+
+    elif tool_name == "load_agricultural_land_data":
+        return load_agricultural_land_data(tool_args.get("bounding_box"))
+
+    elif tool_name == "calculate_buffer":
+        return calculate_buffer(
+            tool_args.get("input_feature_type"),
+            tool_args.get("coordinates"),
+            tool_args.get("distance_km")
+        )
+
+    elif tool_name == "perform_intersection":
+        return perform_intersection(
+            tool_args.get("layer1"),
+            tool_args.get("layer2")
+        )
+
+    elif tool_name == "calculate_area":
+        return calculate_area(
+            tool_args.get("geometry_gdf"),
+            tool_args.get("unit", "km²")
+        )
+    
+    elif tool_name == "find_agricultural_around_river":
+        # Special combined function for your use case
+        return find_agricultural_around_river(
+            tool_args.get("river_name"),
+            tool_args.get("buffer_distance_km", 10)
+        )
+
+    else:
+        raise ValueError(f"Unknown tool name: {tool_name}")
+
+def find_agricultural_around_river(river_name: str, buffer_distance_km: float = 10):
+    """Find agricultural areas around a river - simplified workflow"""
+    # Clean up river name (remove "river" if it's in the name)
+    clean_river_name = river_name.replace(" river", "").replace(" River", "").strip()
+    print(f"🔍 Finding agricultural areas around {clean_river_name} river...")
+    
+    # Step 1: Load river data
+    river_gdf = load_river(clean_river_name)
+    if river_gdf.empty:
+        return "❌ River not found"
+    
+    # Step 2: Get the river's bounding box to search for agriculture
+    river_bbox = river_gdf.iloc[0]['bbox']  # Get bbox from river data
+    print(f"🗺️ Searching agricultural areas in river region...")
+    
+    # Step 3: Load agricultural data in the region
+    agri_gdf = load_agricultural_land_data(river_bbox)
+    
+    # Step 4: Calculate total agricultural area
+    if not agri_gdf.empty:
+        # Convert to projected CRS for area calculation
+        agri_projected = agri_gdf.to_crs(epsg=3857)  # Web Mercator for area calc
+        total_area_m2 = agri_projected.geometry.area.sum()
+        total_area_km2 = total_area_m2 / 1_000_000  # Convert to km²
+        
+        result = f"""
+✅ Agricultural Analysis for {clean_river_name.title()} River:
+
+📊 Summary:
+• River: {clean_river_name.title()}
+• Agricultural areas found: {len(agri_gdf)}
+• Total agricultural area: {total_area_km2:.2f} km²
+• Region analyzed: {river_bbox}
+
+🌾 Agricultural Areas:
+"""
+        for i, farm in agri_gdf.iterrows():
+            result += f"• {farm['name']}: {farm['area_hectares']} hectares\n"
+        
+        return result
+    else:
+        return f"❌ No agricultural areas found around {clean_river_name} river"
+
+# Configure Gemini API
+genai.configure(api_key="AIzaSyBcrGJDW0kWQYku_tw2oh9lzJevMBlqs3M")
 # Define the available geospatial tools for Gemini
 geospatial_tools = [
     Tool(
@@ -57,10 +142,10 @@ geospatial_tools = [
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "layer1_path": {"type": "string", "description": "Path to the first layer"},
-                        "layer2_path": {"type": "string", "description": "Path to the second layer"}
+                        "layer1": {"type": "object", "description": "First GeoDataFrame layer"},
+                        "layer2": {"type": "object", "description": "Second GeoDataFrame layer"}
                     },
-                    "required": ["layer1_path", "layer2_path"]
+                    "required": ["layer1", "layer2"]
                 }
             },
             {
@@ -69,10 +154,22 @@ geospatial_tools = [
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "geometry": {"type": "object", "description": "Input geometry to measure"},
+                        "geometry_gdf": {"type": "object", "description": "GeoDataFrame with geometry to measure"},
                         "unit": {"type": "string", "enum": ["km²", "ha", "m²"], "description": "Unit for area measurement"}
                     },
-                    "required": ["geometry"]
+                    "required": ["geometry_gdf"]
+                }
+            },
+            {
+                "name": "find_agricultural_around_river",
+                "description": "Find agricultural areas around a specific river. This is the main function for analyzing agriculture near rivers.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "river_name": {"type": "string", "description": "Name of the river to analyze"},
+                        "buffer_distance_km": {"type": "number", "description": "Buffer distance in kilometers (optional, default 10km)"}
+                    },
+                    "required": ["river_name"]
                 }
             }
         ]
