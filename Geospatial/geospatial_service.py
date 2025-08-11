@@ -37,3 +37,33 @@ def calculate_area(geometry, unit="km²"):
         return area_m2 / 1e4
     else:
         return area_m2
+
+def execute_tool(tool_name: str, tool_args: dict):
+    """Execute geospatial tools based on tool name and arguments"""
+    if tool_name == "load_river":
+        return load_river(tool_args.get("river_name"))
+
+    elif tool_name == "load_agricultural_land_data":
+        return load_agricultural_land_data(tool_args.get("bounding_box"))
+
+    elif tool_name == "calculate_buffer":
+        return calculate_buffer(
+            tool_args.get("input_feature_type"),
+            tool_args.get("coordinates"),
+            tool_args.get("distance_km")
+        )
+
+    elif tool_name == "perform_intersection":
+        return perform_intersection(
+            tool_args.get("layer1_path"),
+            tool_args.get("layer2_path")
+        )
+
+    elif tool_name == "calculate_area":
+        return calculate_area(
+            tool_args.get("geometry"),
+            tool_args.get("unit", "km²")
+        )
+
+    else:
+        raise ValueError(f"Unknown tool name: {tool_name}")
