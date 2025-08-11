@@ -1,6 +1,14 @@
 from google.generativeai.types import Tool
 import google.generativeai as genai
 
+from Geospatial.geospatial_service import (
+    calculate_buffer,
+    perform_intersection,
+    load_river,
+    load_agricultural_land_data,
+    calculate_area
+)
+
 # Define your geospatial tools/functions for the LLM
 # This is how you tell the LLM what functions exist and how they work
 genai.configure(api_key="AIzaSyBcrGJDW0kWQYku_tw2oh9lzJevMBlqs3M")
