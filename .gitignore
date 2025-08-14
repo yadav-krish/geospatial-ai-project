@@ -1,13 +1,46 @@
-# Ignore Python cache
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.Python
 
-# Ignore virtual environments if made inside repo
+# Virtual environments
+.venv/
 venv/
-.env/
-bin/
-lib/
-include/
+ENV/
+env/
 
-# macOS system files
+# Environment variables
+.env
+
+# Cache directories
+cache/
+.cache/
+
+# Export and history directories (generated at runtime)
+exports/
+history/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
