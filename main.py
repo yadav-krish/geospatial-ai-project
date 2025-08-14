@@ -11,6 +11,35 @@ from tools import (
     calculate_area
 )
 
+# Import enhanced tools
+from enhanced_tools import (
+    analyze_water_quality,
+    assess_flood_risk,
+    analyze_irrigation_potential,
+    analyze_crop_suitability
+)
+
+from export_tools import (
+    export_to_geojson,
+    export_to_shapefile,
+    create_interactive_map,
+    batch_process_queries,
+    generate_analysis_report
+)
+
+from api_integration import (
+    APIIntegration,
+    integrated_analysis
+)
+
+from performance_tools import (
+    cached,
+    parallel_process_regions,
+    optimize_geodataframe,
+    benchmark_performance,
+    cache_manager
+)
+
 def execute_tool(tool_name: str, tool_args: dict):
     """Execute geospatial tools based on tool name and arguments"""
     if tool_name == "load_river":
@@ -44,10 +73,55 @@ def execute_tool(tool_name: str, tool_args: dict):
             tool_args.get("river_name"),
             tool_args.get("buffer_distance_km", 10)
         )
+    
+    # Enhanced analysis tools
+    elif tool_name == "analyze_water_quality":
+        return analyze_water_quality(
+            tool_args.get("river_name"),
+            tool_args.get("analysis_type", "pollution")
+        )
+    
+    elif tool_name == "assess_flood_risk":
+        return assess_flood_risk(
+            tool_args.get("river_name"),
+            tool_args.get("region"),
+            tool_args.get("season", "monsoon")
+        )
+    
+    elif tool_name == "analyze_irrigation_potential":
+        return analyze_irrigation_potential(
+            tool_args.get("region_bbox"),
+            tool_args.get("river_name")
+        )
+    
+    elif tool_name == "analyze_crop_suitability":
+        return analyze_crop_suitability(
+            tool_args.get("region_bbox"),
+            tool_args.get("crop_type", "rice")
+        )
+    
+    elif tool_name == "integrated_analysis":
+        return integrated_analysis(
+            tool_args.get("river_name"),
+            tool_args.get("analysis_type", "comprehensive")
+        )
+    
+    elif tool_name == "export_results":
+        # Handle export functionality
+        gdf = tool_args.get("geodataframe")
+        export_format = tool_args.get("format", "geojson")
+        
+        if export_format == "geojson":
+            return export_to_geojson(gdf, tool_args.get("filename"))
+        elif export_format == "shapefile":
+            return export_to_shapefile(gdf, tool_args.get("filename"))
+        else:
+            return "❌ Unsupported export format"
 
     else:
         raise ValueError(f"Unknown tool name: {tool_name}")
 
+@cached
 def find_agricultural_around_river(river_name: str, buffer_distance_km: float = 10):
     """Find agricultural areas around a river - simplified workflow"""
     # Clean up river name (remove "river" if it's in the name)
@@ -168,6 +242,67 @@ geospatial_tools = [
                     "properties": {
                         "river_name": {"type": "string", "description": "Name of the river to analyze"},
                         "buffer_distance_km": {"type": "number", "description": "Buffer distance in kilometers (optional, default 10km)"}
+                    },
+                    "required": ["river_name"]
+                }
+            },
+            {
+                "name": "analyze_water_quality",
+                "description": "Analyze water quality parameters for a river including pH, pollution levels, and quality scores.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "river_name": {"type": "string", "description": "Name of the river to analyze"},
+                        "analysis_type": {"type": "string", "description": "Type of analysis (pollution, chemical, biological)"}
+                    },
+                    "required": ["river_name"]
+                }
+            },
+            {
+                "name": "assess_flood_risk",
+                "description": "Assess flood risk for areas around a river based on historical data and seasonal factors.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "river_name": {"type": "string", "description": "Name of the river to analyze"},
+                        "region": {"type": "string", "description": "Specific region name (optional)"},
+                        "season": {"type": "string", "description": "Season for analysis (monsoon, post-monsoon, winter, summer)"}
+                    },
+                    "required": ["river_name"]
+                }
+            },
+            {
+                "name": "analyze_irrigation_potential",
+                "description": "Analyze irrigation potential for a given region based on soil, water, and climate factors.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "region_bbox": {"type": "array", "items": {"type": "number"}, "description": "Bounding box [minx, miny, maxx, maxy]"},
+                        "river_name": {"type": "string", "description": "Associated river name (optional)"}
+                    },
+                    "required": ["region_bbox"]
+                }
+            },
+            {
+                "name": "analyze_crop_suitability",
+                "description": "Analyze suitability of specific crops for a region based on climate and soil conditions.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "region_bbox": {"type": "array", "items": {"type": "number"}, "description": "Bounding box [minx, miny, maxx, maxy]"},
+                        "crop_type": {"type": "string", "description": "Type of crop (rice, wheat, maize, cotton, sugarcane)"}
+                    },
+                    "required": ["region_bbox"]
+                }
+            },
+            {
+                "name": "integrated_analysis",
+                "description": "Perform comprehensive analysis using weather, satellite, soil, and demographic data.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "river_name": {"type": "string", "description": "Name of the river to analyze"},
+                        "analysis_type": {"type": "string", "description": "Type of integrated analysis"}
                     },
                     "required": ["river_name"]
                 }
