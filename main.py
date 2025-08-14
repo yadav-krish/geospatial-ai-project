@@ -2,6 +2,10 @@ from google.generativeai.types import Tool
 import google.generativeai as genai
 import json
 import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 from tools import (
     load_river,
@@ -166,7 +170,10 @@ def find_agricultural_around_river(river_name: str, buffer_distance_km: float = 
         return f"❌ No agricultural areas found around {clean_river_name} river"
 
 # Configure Gemini API
-genai.configure(api_key="AIzaSyBcrGJDW0kWQYku_tw2oh9lzJevMBlqs3M")
+api_key = os.getenv('GOOGLE_API_KEY')
+if not api_key:
+    raise ValueError("GOOGLE_API_KEY environment variable not set. Please add it to your .env file")
+genai.configure(api_key=api_key)
 # Define the available geospatial tools for Gemini
 geospatial_tools = [
     Tool(
