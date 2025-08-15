@@ -35,6 +35,7 @@ export default function Navbar() {
   const navItems = [
     { name: "Features", href: "/features" },
     { name: "Data Sources", href: "/data-sources" },
+    { name: "Components", href: "/demo" },
     { name: "Documentation", href: "/docs" },
     { name: "About", href: "/about" },
   ];
