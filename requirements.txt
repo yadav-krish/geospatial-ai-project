@@ -11,3 +11,15 @@ matplotlib==3.7.0
 seaborn==0.12.0
 plotly==5.17.0
 python-dotenv==1.0.0
+
+# Additional dependencies for comprehensive data integration
+lxml==4.9.3
+beautifulsoup4==4.12.2
+scipy==1.11.4
+scikit-learn==1.3.2
+xarray==2023.12.0
+netcdf4==1.6.5
+rasterio==1.3.9
+earthpy==0.9.4
+contextily==1.4.0
+geocoder==1.38.1

@@ -3,15 +3,309 @@ import json
 from datetime import datetime, timedelta
 import numpy as np
 
+# Import the new comprehensive data providers
+from satellite_data import SatelliteDataProvider
+from weather_integration import WeatherDataProvider
+from soil_data import SoilDataProvider
+from population_analysis import PopulationDataProvider
+
 class APIIntegration:
-    """Integration with external APIs for real data"""
+    """Enhanced integration with real external APIs for comprehensive geospatial data"""
     
-    def __init__(self):
+    def __init__(self, api_keys: dict = None):
+        # Initialize all data providers
+        self.satellite_provider = SatelliteDataProvider(api_keys)
+        self.weather_provider = WeatherDataProvider(api_keys)
+        self.soil_provider = SoilDataProvider(api_keys)
+        self.population_provider = PopulationDataProvider(api_keys)
+        
         self.base_urls = {
             "weather": "https://api.openweathermap.org/data/2.5",
             "nasa": "https://api.nasa.gov",
-            "sentinel": "https://scihub.copernicus.eu/dhus/api"
+            "sentinel": "https://scihub.copernicus.eu/dhus/api",
+            "usda_soil": "https://sdmdataaccess.sc.egov.usda.gov",
+            "census": "https://api.census.gov/data",
+            "worldbank": "https://api.worldbank.org/v2"
         }
+    
+    def get_comprehensive_location_data(self, lat: float, lon: float, 
+                                      analysis_radius_km: float = 10) -> dict:
+        """Get comprehensive data for a location including all data types"""
+        print(f"🌍 Conducting comprehensive analysis for location ({lat}, {lon})")
+        
+        comprehensive_data = {
+            'location': {'lat': lat, 'lon': lon},
+            'analysis_radius_km': analysis_radius_km,
+            'analysis_timestamp': datetime.now().isoformat(),
+            'satellite_data': {},
+            'weather_data': {},
+            'soil_data': {},
+            'population_data': {},
+            'integrated_assessment': {}
+        }
+        
+        try:
+            # Get satellite data
+            print("📡 Fetching satellite data...")
+            bbox = [lon - 0.1, lat - 0.1, lon + 0.1, lat + 0.1]
+            comprehensive_data['satellite_data'] = {
+                'sentinel_search': self.satellite_provider.search_sentinel_data(
+                    bbox, 
+                    (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d"),
+                    datetime.now().strftime("%Y-%m-%d")
+                ),
+                'modis_ndvi': self.satellite_provider.get_modis_data(lat, lon, "MOD13Q1"),
+                'landsat_scenes': self.satellite_provider.get_landsat_data(
+                    int((180 + lon) / 6) + 1,  # Approximate path
+                    int((90 - lat) / 6) + 1    # Approximate row
+                )
+            }
+            
+            # Get weather data
+            print("🌤️ Fetching weather data...")
+            comprehensive_data['weather_data'] = {
+                'current_conditions': self.weather_provider.get_current_weather(lat, lon),
+                'forecast': self.weather_provider.get_weather_forecast(lat, lon, 7),
+                'agricultural_weather': self.weather_provider.get_agricultural_weather(
+                    lat, lon,
+                    (datetime.now() - timedelta(days=90)).strftime("%Y-%m-%d"),
+                    datetime.now().strftime("%Y-%m-%d")
+                ),
+                'extreme_alerts': self.weather_provider.get_extreme_weather_alerts(lat, lon)
+            }
+            
+            # Get soil data
+            print("🏞️ Fetching soil data...")
+            comprehensive_data['soil_data'] = {
+                'soil_profile': self.soil_provider.get_soil_profile(lat, lon),
+                'fertility_assessment': self.soil_provider.get_soil_fertility_assessment(lat, lon),
+                'health_indicators': self.soil_provider.get_soil_health_indicators(lat, lon),
+                'erosion_risk': self.soil_provider.get_soil_erosion_risk(lat, lon, 5.0)  # 5% slope
+            }
+            
+            # Get population data
+            print("👥 Fetching population data...")
+            comprehensive_data['population_data'] = {
+                'density_analysis': self.population_provider.get_population_density(lat, lon, analysis_radius_km),
+                'demographic_profile': self.population_provider.get_demographic_profile(lat, lon, analysis_radius_km),
+                'growth_analysis': self.population_provider.get_population_growth_analysis(lat, lon),
+                'urban_planning': self.population_provider.get_urban_planning_analysis(lat, lon)
+            }
+            
+            # Generate integrated assessment
+            comprehensive_data['integrated_assessment'] = self._generate_integrated_assessment(
+                comprehensive_data
+            )
+            
+        except Exception as e:
+            print(f"⚠️ Error in comprehensive data collection: {e}")
+            comprehensive_data['error'] = str(e)
+        
+        return comprehensive_data
+    
+    def get_agricultural_suitability_analysis(self, lat: float, lon: float) -> dict:
+        """Comprehensive agricultural suitability analysis using all data sources"""
+        print(f"🌾 Conducting agricultural suitability analysis for ({lat}, {lon})")
+        
+        # Get relevant data from all providers
+        soil_data = self.soil_provider.get_soil_fertility_assessment(lat, lon)
+        weather_data = self.weather_provider.get_agricultural_weather(
+            lat, lon,
+            (datetime.now() - timedelta(days=365)).strftime("%Y-%m-%d"),
+            datetime.now().strftime("%Y-%m-%d")
+        )
+        satellite_data = self.satellite_provider.get_modis_data(lat, lon, "MOD13Q1")
+        
+        # Analyze agricultural suitability
+        suitability_analysis = {
+            'location': {'lat': lat, 'lon': lon},
+            'analysis_date': datetime.now().isoformat(),
+            'overall_suitability': 'Medium',
+            'crop_recommendations': {},
+            'limiting_factors': [],
+            'enhancement_opportunities': [],
+            'seasonal_recommendations': {},
+            'risk_factors': []
+        }
+        
+        # Assess soil suitability
+        soil_limitations = []
+        if soil_data['overall_fertility'] == 'Low':
+            soil_limitations.append('Low soil fertility')
+        if 'Acidic soil' in soil_data['limitations']:
+            soil_limitations.append('Soil acidity issues')
+        if 'Low nitrogen' in soil_data['limitations']:
+            soil_limitations.append('Nitrogen deficiency')
+        
+        # Assess weather suitability
+        weather_limitations = []
+        total_precipitation = sum(day['precipitation'] for day in weather_data['daily_data'])
+        if total_precipitation < 400:
+            weather_limitations.append('Insufficient rainfall')
+        elif total_precipitation > 2000:
+            weather_limitations.append('Excessive rainfall')
+        
+        avg_temp = np.mean([day['temperature_max'] for day in weather_data['daily_data']])
+        if avg_temp < 15:
+            weather_limitations.append('Low temperatures')
+        elif avg_temp > 35:
+            weather_limitations.append('High temperatures')
+        
+        # Combine all limiting factors
+        suitability_analysis['limiting_factors'] = soil_limitations + weather_limitations
+        
+        # Overall suitability assessment
+        limitation_count = len(suitability_analysis['limiting_factors'])
+        if limitation_count == 0:
+            suitability_analysis['overall_suitability'] = 'High'
+        elif limitation_count <= 2:
+            suitability_analysis['overall_suitability'] = 'Medium'
+        else:
+            suitability_analysis['overall_suitability'] = 'Low'
+        
+        # Crop recommendations based on conditions
+        suitability_analysis['crop_recommendations'] = self._generate_crop_recommendations(
+            soil_data, weather_data, satellite_data
+        )
+        
+        return suitability_analysis
+    
+    def get_environmental_monitoring_report(self, lat: float, lon: float) -> dict:
+        """Generate comprehensive environmental monitoring report"""
+        print(f"🌱 Generating environmental monitoring report for ({lat}, {lon})")
+        
+        # Collect environmental data
+        soil_health = self.soil_provider.get_soil_health_indicators(lat, lon)
+        contamination = self.soil_provider.get_soil_contamination_assessment(lat, lon)
+        weather_extremes = self.weather_provider.get_extreme_weather_alerts(lat, lon)
+        
+        # Get satellite-based vegetation data
+        satellite_data = self.satellite_provider.get_modis_data(lat, lon, "MOD13Q1")
+        
+        monitoring_report = {
+            'location': {'lat': lat, 'lon': lon},
+            'report_date': datetime.now().isoformat(),
+            'environmental_status': 'Good',
+            'soil_health_status': soil_health['health_rating'],
+            'contamination_status': contamination['contamination_risk'],
+            'vegetation_health': 'Good',
+            'climate_risks': [],
+            'monitoring_recommendations': [],
+            'intervention_priorities': []
+        }
+        
+        # Assess vegetation health from satellite data
+        if 'pixel_values' in satellite_data:
+            recent_ndvi = satellite_data['pixel_values'][-1]['ndvi'] if satellite_data['pixel_values'] else 0.5
+            if recent_ndvi > 0.6:
+                monitoring_report['vegetation_health'] = 'Excellent'
+            elif recent_ndvi > 0.4:
+                monitoring_report['vegetation_health'] = 'Good'
+            elif recent_ndvi > 0.2:
+                monitoring_report['vegetation_health'] = 'Fair'
+            else:
+                monitoring_report['vegetation_health'] = 'Poor'
+        
+        # Identify climate risks
+        for alert in weather_extremes['active_alerts']:
+            monitoring_report['climate_risks'].append({
+                'type': alert['type'],
+                'severity': alert['severity'],
+                'recommendations': alert['recommendations']
+            })
+        
+        # Generate monitoring recommendations
+        recommendations = []
+        if soil_health['health_rating'] in ['Poor', 'Fair']:
+            recommendations.append('Implement soil health improvement measures')
+        if contamination['contamination_risk'] == 'High':
+            recommendations.append('Conduct soil remediation assessment')
+        if monitoring_report['vegetation_health'] in ['Poor', 'Fair']:
+            recommendations.append('Monitor vegetation stress factors')
+        
+        monitoring_report['monitoring_recommendations'] = recommendations
+        
+        return monitoring_report
+    
+    def _generate_integrated_assessment(self, comprehensive_data: dict) -> dict:
+        """Generate integrated assessment from all data sources"""
+        assessment = {
+            'overall_condition': 'Good',
+            'key_findings': [],
+            'opportunities': [],
+            'risks': [],
+            'priority_actions': []
+        }
+        
+        # Analyze key findings from each data source
+        try:
+            # Soil findings
+            if comprehensive_data['soil_data']['fertility_assessment']['overall_fertility'] == 'High':
+                assessment['key_findings'].append('Excellent soil fertility conditions')
+                assessment['opportunities'].append('Suitable for high-value crop production')
+            elif comprehensive_data['soil_data']['fertility_assessment']['overall_fertility'] == 'Low':
+                assessment['key_findings'].append('Soil fertility requires improvement')
+                assessment['priority_actions'].append('Implement soil fertility enhancement program')
+            
+            # Weather findings
+            weather_data = comprehensive_data['weather_data']['current_conditions']
+            if 'temperature' in weather_data and weather_data['temperature'] > 30:
+                assessment['key_findings'].append('High temperature conditions observed')
+                if 'High' in str(comprehensive_data['weather_data']['extreme_alerts']['risk_assessment']):
+                    assessment['risks'].append('Heat stress risk for crops and livestock')
+            
+            # Population findings
+            density_data = comprehensive_data['population_data']['density_analysis']
+            if density_data['population_statistics']['population_density_per_km2'] > 500:
+                assessment['key_findings'].append('High population density area')
+                assessment['opportunities'].append('Strong market demand for agricultural products')
+                assessment['risks'].append('Land competition and development pressure')
+            
+            # Overall condition assessment
+            risk_count = len(assessment['risks'])
+            if risk_count == 0:
+                assessment['overall_condition'] = 'Excellent'
+            elif risk_count <= 2:
+                assessment['overall_condition'] = 'Good'
+            elif risk_count <= 4:
+                assessment['overall_condition'] = 'Fair'
+            else:
+                assessment['overall_condition'] = 'Poor'
+                
+        except Exception as e:
+            assessment['key_findings'].append(f'Assessment generation error: {str(e)}')
+        
+        return assessment
+    
+    def _generate_crop_recommendations(self, soil_data: dict, weather_data: dict, satellite_data: dict) -> dict:
+        """Generate specific crop recommendations based on integrated data"""
+        recommendations = {}
+        
+        # Base recommendations on soil pH
+        soil_ph = soil_data.get('soil_profile', {}).get('properties', {}).get('ph', 7.0)
+        
+        if 6.0 <= soil_ph <= 7.5:
+            recommendations['highly_suitable'] = ['wheat', 'corn', 'soybeans']
+        elif 5.5 <= soil_ph < 6.0:
+            recommendations['highly_suitable'] = ['potatoes', 'blueberries', 'tea']
+        elif soil_ph > 7.5:
+            recommendations['highly_suitable'] = ['alfalfa', 'barley', 'sugar_beets']
+        else:
+            recommendations['highly_suitable'] = ['rice', 'cranberries']
+        
+        # Adjust based on weather patterns
+        if weather_data and 'daily_data' in weather_data:
+            avg_temp = np.mean([day.get('temperature_max', 25) for day in weather_data['daily_data']])
+            total_rain = sum([day.get('precipitation', 0) for day in weather_data['daily_data']])
+            
+            if avg_temp > 30:
+                recommendations['heat_tolerant'] = ['sorghum', 'millet', 'cotton']
+            if total_rain > 1000:
+                recommendations['water_loving'] = ['rice', 'sugarcane', 'vegetables']
+            elif total_rain < 300:
+                recommendations['drought_tolerant'] = ['millet', 'sorghum', 'barley']
+        
+        return recommendations
     
     def get_weather_data(self, lat: float, lon: float, api_key: str = None):
         """Get weather data from OpenWeatherMap API"""

@@ -44,6 +44,12 @@ from performance_tools import (
     cache_manager
 )
 
+# Import new comprehensive data providers
+from satellite_data import SatelliteDataProvider
+from weather_integration import WeatherDataProvider
+from soil_data import SoilDataProvider
+from population_analysis import PopulationDataProvider
+
 def execute_tool(tool_name: str, tool_args: dict):
     """Execute geospatial tools based on tool name and arguments"""
     if tool_name == "load_river":
@@ -108,6 +114,71 @@ def execute_tool(tool_name: str, tool_args: dict):
         return integrated_analysis(
             tool_args.get("river_name"),
             tool_args.get("analysis_type", "comprehensive")
+        )
+    
+    # New comprehensive data analysis tools
+    elif tool_name == "get_satellite_data":
+        satellite_provider = SatelliteDataProvider()
+        return satellite_provider.search_sentinel_data(
+            tool_args.get("bbox"),
+            tool_args.get("start_date"),
+            tool_args.get("end_date"),
+            tool_args.get("cloud_coverage", 30)
+        )
+    
+    elif tool_name == "get_weather_data":
+        weather_provider = WeatherDataProvider()
+        return weather_provider.get_current_weather(
+            tool_args.get("lat"),
+            tool_args.get("lon"),
+            tool_args.get("source", "openweather")
+        )
+    
+    elif tool_name == "get_agricultural_weather":
+        weather_provider = WeatherDataProvider()
+        return weather_provider.get_agricultural_weather(
+            tool_args.get("lat"),
+            tool_args.get("lon"),
+            tool_args.get("start_date"),
+            tool_args.get("end_date")
+        )
+    
+    elif tool_name == "get_soil_analysis":
+        soil_provider = SoilDataProvider()
+        return soil_provider.get_soil_fertility_assessment(
+            tool_args.get("lat"),
+            tool_args.get("lon")
+        )
+    
+    elif tool_name == "get_soil_health":
+        soil_provider = SoilDataProvider()
+        return soil_provider.get_soil_health_indicators(
+            tool_args.get("lat"),
+            tool_args.get("lon")
+        )
+    
+    elif tool_name == "get_population_density":
+        population_provider = PopulationDataProvider()
+        return population_provider.get_population_density(
+            tool_args.get("lat"),
+            tool_args.get("lon"),
+            tool_args.get("radius_km", 10)
+        )
+    
+    elif tool_name == "get_demographic_profile":
+        population_provider = PopulationDataProvider()
+        return population_provider.get_demographic_profile(
+            tool_args.get("lat"),
+            tool_args.get("lon"),
+            tool_args.get("radius_km", 10)
+        )
+    
+    elif tool_name == "get_comprehensive_analysis":
+        api_integration = APIIntegration()
+        return api_integration.get_comprehensive_location_data(
+            tool_args.get("lat"),
+            tool_args.get("lon"),
+            tool_args.get("analysis_radius_km", 10)
         )
     
     elif tool_name == "export_results":
