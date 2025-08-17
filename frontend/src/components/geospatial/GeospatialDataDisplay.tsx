@@ -170,16 +170,20 @@ export default function GeospatialDataDisplay({
     data.ph ||
     data.dissolved_oxygen ||
     data.pollution_level ||
-    data.quality_score
+    data.quality_score ||
+    data.toxicity_level ||
+    data.heavy_metals ||
+    data.toxicity_assessment
   ) {
     return (
       <Card className="mt-3 border-blue-200 bg-blue-50">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm text-blue-800 flex items-center">
-            🌊 Water Quality Analysis - {data.river_name || "River"}
+            🌊 Water Quality & Toxicity Analysis - {data.river_name || "River"}
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-0 space-y-2">
+        <CardContent className="pt-0 space-y-3">
+          {/* Basic Water Quality Parameters */}
           <div className="grid grid-cols-2 gap-2 text-sm">
             {data.ph && (
               <div className="flex justify-between">
@@ -246,6 +250,100 @@ export default function GeospatialDataDisplay({
               </div>
             )}
           </div>
+
+          {/* Toxicity Assessment */}
+          {data.toxicity_level && (
+            <div className="border-t pt-2">
+              <h4 className="font-semibold text-red-800 mb-2">
+                ⚠️ Toxicity Assessment
+              </h4>
+              <div className="flex justify-between text-sm">
+                <span className="font-medium">Toxicity Level:</span>
+                <span
+                  className={`font-bold ${
+                    data.toxicity_level === "Low"
+                      ? "text-green-600"
+                      : data.toxicity_level === "Moderate"
+                      ? "text-yellow-600"
+                      : "text-red-600"
+                  }`}
+                >
+                  {String(data.toxicity_level)}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Heavy Metals */}
+          {data.heavy_metals && typeof data.heavy_metals === "object" && (
+            <div className="border-t pt-2">
+              <h4 className="font-semibold text-purple-800 mb-2">
+                🧪 Heavy Metals (mg/L)
+              </h4>
+              <div className="grid grid-cols-2 gap-1 text-xs">
+                {Object.entries(
+                  data.heavy_metals as Record<string, unknown>
+                ).map(([metal, value]) => (
+                  <div key={metal} className="flex justify-between">
+                    <span className="capitalize">{metal}:</span>
+                    <span
+                      className={
+                        Number(value) > 0.05
+                          ? "text-red-600 font-bold"
+                          : "text-gray-600"
+                      }
+                    >
+                      {Number(value).toFixed(3)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Bacterial Contamination */}
+          {data.bacterial_contamination &&
+            typeof data.bacterial_contamination === "object" && (
+              <div className="border-t pt-2">
+                <h4 className="font-semibold text-orange-800 mb-2">
+                  🦠 Bacterial Contamination
+                </h4>
+                <div className="grid grid-cols-1 gap-1 text-xs">
+                  {Object.entries(
+                    data.bacterial_contamination as Record<string, unknown>
+                  ).map(([bacteria, value]) => (
+                    <div key={bacteria} className="flex justify-between">
+                      <span className="capitalize">
+                        {bacteria.replace("_", " ")}:
+                      </span>
+                      <span
+                        className={
+                          Number(value) > 1000
+                            ? "text-red-600 font-bold"
+                            : "text-gray-600"
+                        }
+                      >
+                        {Number(value).toLocaleString()} CFU/100ml
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+          {/* Health Impact */}
+          {data.toxicity_assessment &&
+            typeof data.toxicity_assessment === "object" &&
+            (data.toxicity_assessment as any).health_impact && (
+              <div className="border-t pt-2">
+                <h4 className="font-semibold text-red-800 mb-2">
+                  🏥 Health Impact Assessment
+                </h4>
+                <p className="text-xs text-red-700 bg-red-100 p-2 rounded">
+                  {String((data.toxicity_assessment as any).health_impact)}
+                </p>
+              </div>
+            )}
         </CardContent>
       </Card>
     );

@@ -183,7 +183,36 @@ def execute_geospatial_tool(tool_name: str, parameters: Dict[str, Any]) -> Dict[
                     "temperature": 28.5,
                     "turbidity": 85,
                     "nitrate_level": 12.3,
-                    "phosphate_level": 8.1
+                    "phosphate_level": 8.1,
+                    "toxicity_level": "High",
+                    "heavy_metals": {
+                        "lead": 0.085,  # mg/L
+                        "mercury": 0.025,  # mg/L
+                        "cadmium": 0.045,  # mg/L
+                        "chromium": 0.35,  # mg/L
+                        "arsenic": 0.125   # mg/L
+                    },
+                    "pesticide_residues": {
+                        "organochlorines": 0.25,  # mg/L
+                        "organophosphates": 0.45,  # mg/L
+                        "carbamates": 0.18  # mg/L
+                    },
+                    "bacterial_contamination": {
+                        "e_coli": 15000,  # CFU/100ml
+                        "total_coliform": 45000,  # CFU/100ml
+                        "fecal_streptococci": 8500  # CFU/100ml
+                    },
+                    "industrial_pollutants": {
+                        "textile_dyes": 0.85,  # mg/L
+                        "chemical_oxygen_demand": 250,  # mg/L
+                        "total_suspended_solids": 350  # mg/L
+                    },
+                    "toxicity_assessment": {
+                        "acute_toxicity": "High Risk",
+                        "chronic_toxicity": "Very High Risk",
+                        "bioaccumulation_potential": "High",
+                        "health_impact": "Serious health risks for any exposure"
+                    }
                 },
                 "krishna": {
                     "ph": 7.5, 
@@ -193,7 +222,36 @@ def execute_geospatial_tool(tool_name: str, parameters: Dict[str, Any]) -> Dict[
                     "temperature": 26.8,
                     "turbidity": 45,
                     "nitrate_level": 8.7,
-                    "phosphate_level": 5.2
+                    "phosphate_level": 5.2,
+                    "toxicity_level": "Moderate",
+                    "heavy_metals": {
+                        "lead": 0.025,  # mg/L
+                        "mercury": 0.008,  # mg/L
+                        "cadmium": 0.012,  # mg/L
+                        "chromium": 0.15,  # mg/L
+                        "arsenic": 0.035   # mg/L
+                    },
+                    "pesticide_residues": {
+                        "organochlorines": 0.08,  # mg/L
+                        "organophosphates": 0.15,  # mg/L
+                        "carbamates": 0.05  # mg/L
+                    },
+                    "bacterial_contamination": {
+                        "e_coli": 2400,  # CFU/100ml
+                        "total_coliform": 8500,  # CFU/100ml
+                        "fecal_streptococci": 1200  # CFU/100ml
+                    },
+                    "industrial_pollutants": {
+                        "textile_dyes": 0.25,  # mg/L
+                        "chemical_oxygen_demand": 85,  # mg/L
+                        "total_suspended_solids": 120  # mg/L
+                    },
+                    "toxicity_assessment": {
+                        "acute_toxicity": "Moderate Risk",
+                        "chronic_toxicity": "High Risk",
+                        "bioaccumulation_potential": "Medium",
+                        "health_impact": "Moderate concern for prolonged exposure"
+                    }
                 },
                 "brahmaputra": {
                     "ph": 7.8, 
@@ -203,18 +261,76 @@ def execute_geospatial_tool(tool_name: str, parameters: Dict[str, Any]) -> Dict[
                     "temperature": 24.2,
                     "turbidity": 25,
                     "nitrate_level": 4.5,
-                    "phosphate_level": 3.1
+                    "phosphate_level": 3.1,
+                    "toxicity_level": "Low",
+                    "heavy_metals": {
+                        "lead": 0.008,  # mg/L
+                        "mercury": 0.002,  # mg/L
+                        "cadmium": 0.005,  # mg/L
+                        "chromium": 0.05,  # mg/L
+                        "arsenic": 0.015   # mg/L
+                    },
+                    "pesticide_residues": {
+                        "organochlorines": 0.02,  # mg/L
+                        "organophosphates": 0.05,  # mg/L
+                        "carbamates": 0.01  # mg/L
+                    },
+                    "bacterial_contamination": {
+                        "e_coli": 450,  # CFU/100ml
+                        "total_coliform": 1200,  # CFU/100ml
+                        "fecal_streptococci": 200  # CFU/100ml
+                    },
+                    "industrial_pollutants": {
+                        "textile_dyes": 0.05,  # mg/L
+                        "chemical_oxygen_demand": 25,  # mg/L
+                        "total_suspended_solids": 35  # mg/L
+                    },
+                    "toxicity_assessment": {
+                        "acute_toxicity": "Low Risk",
+                        "chronic_toxicity": "Low Risk",
+                        "bioaccumulation_potential": "Low",
+                        "health_impact": "Minimal concern with standard treatment"
+                    }
                 }
             }
             result = water_quality_data.get(river_name, {
                 "ph": 7.0, 
                 "dissolved_oxygen": 5.0, 
-                "pollution_level": "Unknown", 
+                "pollution_level": "Moderate", 
                 "quality_score": 5.0,
                 "temperature": 25.0,
                 "turbidity": 50,
                 "nitrate_level": 8.0,
-                "phosphate_level": 5.0
+                "phosphate_level": 5.0,
+                "toxicity_level": "Moderate",
+                "heavy_metals": {
+                    "lead": 0.03,  # mg/L
+                    "mercury": 0.01,  # mg/L
+                    "cadmium": 0.015,  # mg/L
+                    "chromium": 0.1,  # mg/L
+                    "arsenic": 0.05   # mg/L
+                },
+                "pesticide_residues": {
+                    "organochlorines": 0.1,  # mg/L
+                    "organophosphates": 0.2,  # mg/L
+                    "carbamates": 0.08  # mg/L
+                },
+                "bacterial_contamination": {
+                    "e_coli": 5000,  # CFU/100ml
+                    "total_coliform": 15000,  # CFU/100ml
+                    "fecal_streptococci": 2500  # CFU/100ml
+                },
+                "industrial_pollutants": {
+                    "textile_dyes": 0.3,  # mg/L
+                    "chemical_oxygen_demand": 100,  # mg/L
+                    "total_suspended_solids": 150  # mg/L
+                },
+                "toxicity_assessment": {
+                    "acute_toxicity": "Moderate Risk",
+                    "chronic_toxicity": "Moderate Risk",
+                    "bioaccumulation_potential": "Medium",
+                    "health_impact": "Caution advised for direct contact"
+                }
             })
             result["river_name"] = river_name.title()
             result["analysis_type"] = "Water Quality Assessment"
@@ -607,8 +723,8 @@ async def handle_geospatial_query(message: str, history: Optional[List[dict]] = 
     river_names = ["ganges", "brahmaputra", "yamuna", "krishna", "narmada", "godavari", "kaveri", "mahanadi"]
     for river in river_names:
         if river in message_lower:
-            # Check if it's a water quality query
-            if any(phrase in message_lower for phrase in ["water quality", "pollution", "contamination"]):
+            # Check if it's a water quality query (including toxicity)
+            if any(phrase in message_lower for phrase in ["water quality", "pollution", "contamination", "water analysis", "quality analysis", "toxicity", "toxic", "water toxicity", "contamination level", "pollutants"]):
                 result = execute_geospatial_tool("analyze_water_quality", {"river_name": river})
                 if "error" not in result:
                     response_text = generate_tool_response("analyze_water_quality", result.get("data", {}))
@@ -626,7 +742,7 @@ async def handle_geospatial_query(message: str, history: Optional[List[dict]] = 
                     )
             
             # Check if it's a flood risk query
-            elif any(phrase in message_lower for phrase in ["flood risk", "flooding", "flood assessment"]):
+            elif any(phrase in message_lower for phrase in ["flood risk", "flooding", "flood assessment", "flood analysis", "monsoon risk", "inundation"]):
                 result = execute_geospatial_tool("assess_flood_risk", {"river_name": river})
                 if "error" not in result:
                     response_text = generate_tool_response("assess_flood_risk", result.get("data", {}))
@@ -664,6 +780,109 @@ async def handle_geospatial_query(message: str, history: Optional[List[dict]] = 
                             f"Get satellite data for {river} region"
                         ]
                     )
+    
+    # Check for crop/agriculture queries with flexible patterns
+    crop_keywords = ["crop", "agriculture", "farming", "cultivation", "suitability", "yield"]
+    if any(keyword in message_lower for keyword in crop_keywords):
+        # Extract crop type if mentioned
+        crop_types = ["rice", "wheat", "maize", "corn", "sugarcane", "cotton", "soybean", "barley"]
+        crop_type = "rice"  # default
+        for ct in crop_types:
+            if ct in message_lower:
+                crop_type = ct
+                break
+        
+        result = execute_geospatial_tool("analyze_crop_suitability", {"crop_type": crop_type})
+        if "error" not in result:
+            response_text = generate_tool_response("analyze_crop_suitability", result.get("data", {}))
+            return LLMResponse(
+                response=response_text,
+                analysis={
+                    "intent_detected": True,
+                    "tool_executed": "analyze_crop_suitability",
+                    "crop_identified": crop_type,
+                    "confidence": 0.8,
+                    "timestamp": datetime.now().isoformat()
+                },
+                geospatial_data=result.get("data"),
+                suggestions=get_tool_suggestions("analyze_crop_suitability")
+            )
+    
+    # Check for weather queries with flexible patterns
+    weather_keywords = ["weather", "forecast", "climate", "temperature", "rainfall", "precipitation", "humidity"]
+    if any(keyword in message_lower for keyword in weather_keywords):
+        result = execute_geospatial_tool("get_weather_data", {})
+        if "error" not in result:
+            response_text = generate_tool_response("get_weather_data", result.get("data", {}))
+            return LLMResponse(
+                response=response_text,
+                analysis={
+                    "intent_detected": True,
+                    "tool_executed": "get_weather_data",
+                    "confidence": 0.8,
+                    "timestamp": datetime.now().isoformat()
+                },
+                geospatial_data=result.get("data"),
+                suggestions=get_tool_suggestions("get_weather_data")
+            )
+    
+    # Check for satellite queries with flexible patterns
+    satellite_keywords = ["satellite", "imagery", "remote sensing", "landsat", "sentinel", "modis", "ndvi"]
+    if any(keyword in message_lower for keyword in satellite_keywords):
+        result = execute_geospatial_tool("get_satellite_data", {})
+        if "error" not in result:
+            response_text = generate_tool_response("get_satellite_data", result.get("data", {}))
+            return LLMResponse(
+                response=response_text,
+                analysis={
+                    "intent_detected": True,
+                    "tool_executed": "get_satellite_data",
+                    "confidence": 0.8,
+                    "timestamp": datetime.now().isoformat()
+                },
+                geospatial_data=result.get("data"),
+                suggestions=get_tool_suggestions("get_satellite_data")
+            )
+    
+    # Check for soil queries with flexible patterns
+    soil_keywords = ["soil", "fertility", "ph", "organic matter", "nutrients", "erosion", "degradation"]
+    if any(keyword in message_lower for keyword in soil_keywords):
+        result = execute_geospatial_tool("get_soil_analysis", {})
+        if "error" not in result:
+            response_text = generate_tool_response("get_soil_analysis", result.get("data", {}))
+            return LLMResponse(
+                response=response_text,
+                analysis={
+                    "intent_detected": True,
+                    "tool_executed": "get_soil_analysis",
+                    "confidence": 0.8,
+                    "timestamp": datetime.now().isoformat()
+                },
+                geospatial_data=result.get("data"),
+                suggestions=get_tool_suggestions("get_soil_analysis")
+            )
+    
+    # Check for irrigation queries with flexible patterns
+    irrigation_keywords = ["irrigation", "water supply", "canal", "drip irrigation", "sprinkler"]
+    if any(keyword in message_lower for keyword in irrigation_keywords):
+        result = execute_geospatial_tool("analyze_irrigation_potential", {"region_bbox": [75.0, 15.0, 81.0, 18.0]})
+        if "error" not in result:
+            response_text = "Irrigation potential analysis completed for the region"
+            return LLMResponse(
+                response=response_text,
+                analysis={
+                    "intent_detected": True,
+                    "tool_executed": "analyze_irrigation_potential",
+                    "confidence": 0.8,
+                    "timestamp": datetime.now().isoformat()
+                },
+                suggestions=[
+                    "Analyze water availability",
+                    "Check soil moisture levels", 
+                    "Get weather forecast",
+                    "Assess crop water requirements"
+                ]
+            )
     
     return None
 
@@ -751,9 +970,35 @@ async def execute_geospatial_operation(request: GeospatialRequest):
 
 def generate_tool_response(tool_name: str, data: Dict[str, Any]) -> str:
     """Generate descriptive response for tool results"""
+    if tool_name == "analyze_water_quality":
+        river_name = data.get('river_name', 'River')
+        toxicity_level = data.get('toxicity_level', 'Unknown')
+        pollution_level = data.get('pollution_level', 'Unknown')
+        quality_score = data.get('quality_score', 0)
+        
+        # Generate toxicity-specific response
+        toxicity_msg = ""
+        if toxicity_level == "High":
+            toxicity_msg = f"⚠️ HIGH TOXICITY ALERT: {river_name} shows dangerous contamination levels."
+        elif toxicity_level == "Moderate":
+            toxicity_msg = f"⚠️ MODERATE TOXICITY: {river_name} has concerning contamination levels."
+        elif toxicity_level == "Low":
+            toxicity_msg = f"✅ LOW TOXICITY: {river_name} shows acceptable contamination levels."
+        
+        # Add health impact info
+        health_impact = data.get('toxicity_assessment', {}).get('health_impact', 'Health impact assessment unavailable')
+        
+        response = f"🌊 **Water Toxicity Analysis for {river_name}**\n\n"
+        response += f"{toxicity_msg}\n"
+        response += f"� Health Impact: {health_impact}\n"
+        response += f"📊 Overall Quality Score: {quality_score}/10\n"
+        response += f"🧪 Pollution Level: {pollution_level}"
+        
+        return response
+    
+    # Default responses for other tools
     responses = {
         "load_river": f"✅ Successfully loaded river data with {len(data.get('geometry', []))} features",
-        "analyze_water_quality": f"🌊 Water quality analysis completed: {data.get('message', 'Analysis results available')}",
         "assess_flood_risk": f"⚠️ Flood risk assessment completed: {data.get('message', 'Risk analysis available')}",
         "analyze_irrigation_potential": f"🚿 Irrigation potential analysis: {data.get('message', 'Analysis completed')}",
         "analyze_crop_suitability": f"🌾 Crop suitability analysis: {data.get('message', 'Suitability assessment ready')}",
@@ -775,9 +1020,12 @@ def get_tool_suggestions(tool_name: str) -> List[str]:
         ],
         "analyze_water_quality": [
             "Get satellite imagery for pollution monitoring",
-            "Check weather patterns affecting water quality",
-            "Assess agricultural impact on water",
-            "Generate water quality report"
+            "Check industrial discharge sources upstream",
+            "Assess heavy metal contamination levels",
+            "Generate detailed toxicity report",
+            "Monitor bacterial contamination trends",
+            "Check pesticide residue levels",
+            "Analyze health risk assessment"
         ],
         "get_satellite_data": [
             "Analyze vegetation indices (NDVI)",
