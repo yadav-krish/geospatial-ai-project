@@ -4,3 +4,8 @@ python-multipart==0.0.6
 pydantic==2.5.0
 python-dotenv==1.0.0
 requests==2.31.0
+google-generativeai>=0.3.0
+geopandas>=0.14.0
+shapely>=2.0.0
+pandas>=1.5.0
+numpy>=1.24.0

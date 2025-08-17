@@ -51,6 +51,11 @@ app.add_middleware(
         "http://127.0.0.1:3000",
         "http://127.0.0.1:3001",
         "http://127.0.0.1:5173",
+        # Production origins - update these with your actual deployment URLs
+        "https://*.railway.app",
+        "https://*.vercel.app",
+        "https://*.render.com",
+        "https://*.onrender.com",
     ],
     allow_credentials=True,
     allow_methods=["*"],
