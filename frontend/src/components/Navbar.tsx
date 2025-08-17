@@ -17,33 +17,31 @@ export default function Navbar() {
       setScrolled(window.scrollY > 20);
     };
 
-    // Simple theme detection
     const checkDarkMode = () => {
-      const hasClass = document.documentElement.classList.contains("dark");
-      setIsDark(hasClass);
+      // If user has a saved preference, use it, otherwise derive from root class
+      const saved =
+        typeof window !== "undefined" ? localStorage.getItem("theme") : null;
+      if (saved === "dark") return setIsDark(true);
+      if (saved === "light") return setIsDark(false);
+      setIsDark(document.documentElement.classList.contains("dark"));
     };
 
-    // Initial check
-    checkDarkMode();
-
     window.addEventListener("scroll", handleScroll);
+    checkDarkMode();
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const toggleDarkMode = () => {
-    const html = document.documentElement;
-    const willBeComeDark = !html.classList.contains("dark");
-    
-    if (willBeComeDark) {
-      html.classList.add("dark");
+    const willDark = !document.documentElement.classList.contains("dark");
+    if (willDark) {
+      document.documentElement.classList.add("dark");
       localStorage.setItem("theme", "dark");
-      setIsDark(true);
     } else {
-      html.classList.remove("dark");
+      document.documentElement.classList.remove("dark");
       localStorage.setItem("theme", "light");
-      setIsDark(false);
     }
+    setIsDark(willDark);
   };
 
   const navItems = [
