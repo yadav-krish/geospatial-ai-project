@@ -18,6 +18,11 @@ export default function Navbar() {
     };
 
     const checkDarkMode = () => {
+      // If user has a saved preference, use it, otherwise derive from root class
+      const saved =
+        typeof window !== "undefined" ? localStorage.getItem("theme") : null;
+      if (saved === "dark") return setIsDark(true);
+      if (saved === "light") return setIsDark(false);
       setIsDark(document.documentElement.classList.contains("dark"));
     };
 
@@ -28,8 +33,15 @@ export default function Navbar() {
   }, []);
 
   const toggleDarkMode = () => {
-    document.documentElement.classList.toggle("dark");
-    setIsDark(!isDark);
+    const willDark = !document.documentElement.classList.contains("dark");
+    if (willDark) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+    setIsDark(willDark);
   };
 
   const navItems = [
