@@ -485,12 +485,20 @@ async def handle_geospatial_query(message: str, history: Optional[List[dict]] = 
     
     # Define intent patterns and their corresponding tools
     intent_patterns = {
-        # River analysis patterns
-        ("find", "river"): {
-            "tool": "load_river",
+        # River analysis patterns - more flexible matching
+        ("water quality", "river"): {
+            "tool": "analyze_water_quality", 
             "extract_river_name": True
         },
-        ("water quality", "river"): {
+        ("water quality", "of"): {
+            "tool": "analyze_water_quality", 
+            "extract_river_name": True
+        },
+        ("water quality", "for"): {
+            "tool": "analyze_water_quality", 
+            "extract_river_name": True
+        },
+        ("analyze water", "quality"): {
             "tool": "analyze_water_quality", 
             "extract_river_name": True
         },
@@ -498,12 +506,36 @@ async def handle_geospatial_query(message: str, history: Optional[List[dict]] = 
             "tool": "assess_flood_risk",
             "extract_river_name": True
         },
+        ("flood risk", "of"): {
+            "tool": "assess_flood_risk",
+            "extract_river_name": True
+        },
+        ("flood risk", "for"): {
+            "tool": "assess_flood_risk",
+            "extract_river_name": True
+        },
+        ("assess flood", "risk"): {
+            "tool": "assess_flood_risk",
+            "extract_river_name": True
+        },
+        ("find", "river"): {
+            "tool": "load_river",
+            "extract_river_name": True
+        },
         # Agricultural patterns
         ("crop suitability", "agriculture"): {
             "tool": "analyze_crop_suitability",
             "extract_region": True
         },
+        ("crop suitability", "analysis"): {
+            "tool": "analyze_crop_suitability",
+            "extract_region": True
+        },
         ("irrigation potential", "agriculture"): {
+            "tool": "analyze_irrigation_potential",
+            "extract_region": True
+        },
+        ("irrigation potential", "near"): {
             "tool": "analyze_irrigation_potential",
             "extract_region": True
         },
@@ -512,13 +544,37 @@ async def handle_geospatial_query(message: str, history: Optional[List[dict]] = 
             "tool": "get_satellite_data",
             "extract_bbox": True
         },
+        ("satellite data", "for"): {
+            "tool": "get_satellite_data",
+            "extract_bbox": True
+        },
+        ("get satellite", "data"): {
+            "tool": "get_satellite_data",
+            "extract_bbox": True
+        },
         # Weather patterns
         ("weather", "forecast"): {
             "tool": "get_weather_data",
             "extract_location": True
         },
+        ("weather", "data"): {
+            "tool": "get_weather_data",
+            "extract_location": True
+        },
+        ("get weather", "data"): {
+            "tool": "get_weather_data",
+            "extract_location": True
+        },
         # Soil patterns
         ("soil analysis", "fertility"): {
+            "tool": "get_soil_analysis",
+            "extract_location": True
+        },
+        ("soil analysis", "for"): {
+            "tool": "get_soil_analysis",
+            "extract_location": True
+        },
+        ("get soil", "analysis"): {
             "tool": "get_soil_analysis",
             "extract_location": True
         }
@@ -547,30 +603,67 @@ async def handle_geospatial_query(message: str, history: Optional[List[dict]] = 
                     suggestions=get_tool_suggestions(config["tool"])
                 )
     
-    # Check for simple river name mentions
+    # Check for simple river name mentions with more flexible patterns
     river_names = ["ganges", "brahmaputra", "yamuna", "krishna", "narmada", "godavari", "kaveri", "mahanadi"]
     for river in river_names:
-        if river in message_lower and "river" in message_lower:
-            # Load river data
-            result = execute_geospatial_tool("load_river", {"river_name": river})
-            if "error" not in result:
-                response_text = f"🌊 Found {river.title()} river data. You can now:\n• Analyze water quality\n• Assess flood risk\n• Check irrigation potential\n• View agricultural land nearby"
-                return LLMResponse(
-                    response=response_text,
-                    analysis={
-                        "intent_detected": True,
-                        "river_identified": river,
-                        "confidence": 0.85,
-                        "timestamp": datetime.now().isoformat()
-                    },
-                    geospatial_data=result.get("data"),
-                    suggestions=[
-                        f"Analyze {river} water quality",
-                        f"Assess {river} flood risk",
-                        f"Check irrigation potential near {river}",
-                        f"Get satellite data for {river} region"
-                    ]
-                )
+        if river in message_lower:
+            # Check if it's a water quality query
+            if any(phrase in message_lower for phrase in ["water quality", "pollution", "contamination"]):
+                result = execute_geospatial_tool("analyze_water_quality", {"river_name": river})
+                if "error" not in result:
+                    response_text = generate_tool_response("analyze_water_quality", result.get("data", {}))
+                    return LLMResponse(
+                        response=response_text,
+                        analysis={
+                            "intent_detected": True,
+                            "tool_executed": "analyze_water_quality",
+                            "river_identified": river,
+                            "confidence": 0.85,
+                            "timestamp": datetime.now().isoformat()
+                        },
+                        geospatial_data=result.get("data"),
+                        suggestions=get_tool_suggestions("analyze_water_quality")
+                    )
+            
+            # Check if it's a flood risk query
+            elif any(phrase in message_lower for phrase in ["flood risk", "flooding", "flood assessment"]):
+                result = execute_geospatial_tool("assess_flood_risk", {"river_name": river})
+                if "error" not in result:
+                    response_text = generate_tool_response("assess_flood_risk", result.get("data", {}))
+                    return LLMResponse(
+                        response=response_text,
+                        analysis={
+                            "intent_detected": True,
+                            "tool_executed": "assess_flood_risk",
+                            "river_identified": river,
+                            "confidence": 0.85,
+                            "timestamp": datetime.now().isoformat()
+                        },
+                        geospatial_data=result.get("data"),
+                        suggestions=get_tool_suggestions("assess_flood_risk")
+                    )
+            
+            # Default river loading if just mentioned
+            elif "river" in message_lower or "find" in message_lower:
+                result = execute_geospatial_tool("load_river", {"river_name": river})
+                if "error" not in result:
+                    response_text = f"🌊 Found {river.title()} river data. You can now:\n• Analyze water quality\n• Assess flood risk\n• Check irrigation potential\n• View agricultural land nearby"
+                    return LLMResponse(
+                        response=response_text,
+                        analysis={
+                            "intent_detected": True,
+                            "river_identified": river,
+                            "confidence": 0.85,
+                            "timestamp": datetime.now().isoformat()
+                        },
+                        geospatial_data=result.get("data"),
+                        suggestions=[
+                            f"Analyze {river} water quality",
+                            f"Assess {river} flood risk",
+                            f"Check irrigation potential near {river}",
+                            f"Get satellite data for {river} region"
+                        ]
+                    )
     
     return None
 
