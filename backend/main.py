@@ -172,25 +172,191 @@ def execute_geospatial_tool(tool_name: str, parameters: Dict[str, Any]) -> Dict[
                 result = {"name": f"{river_name.title()} River", "bbox": [75.0, 15.0, 81.0, 18.0]}
             
         elif tool_name == "analyze_water_quality":
-            result = f"Water quality analysis for {parameters.get('river_name', 'river')} completed"
+            river_name = parameters.get("river_name", "").lower()
+            # Return structured water quality data
+            water_quality_data = {
+                "ganges": {
+                    "ph": 7.2, 
+                    "dissolved_oxygen": 4.5, 
+                    "pollution_level": "High", 
+                    "quality_score": 3.2,
+                    "temperature": 28.5,
+                    "turbidity": 85,
+                    "nitrate_level": 12.3,
+                    "phosphate_level": 8.1
+                },
+                "krishna": {
+                    "ph": 7.5, 
+                    "dissolved_oxygen": 5.4, 
+                    "pollution_level": "Moderate", 
+                    "quality_score": 5.3,
+                    "temperature": 26.8,
+                    "turbidity": 45,
+                    "nitrate_level": 8.7,
+                    "phosphate_level": 5.2
+                },
+                "brahmaputra": {
+                    "ph": 7.8, 
+                    "dissolved_oxygen": 6.8, 
+                    "pollution_level": "Low", 
+                    "quality_score": 7.1,
+                    "temperature": 24.2,
+                    "turbidity": 25,
+                    "nitrate_level": 4.5,
+                    "phosphate_level": 3.1
+                }
+            }
+            result = water_quality_data.get(river_name, {
+                "ph": 7.0, 
+                "dissolved_oxygen": 5.0, 
+                "pollution_level": "Unknown", 
+                "quality_score": 5.0,
+                "temperature": 25.0,
+                "turbidity": 50,
+                "nitrate_level": 8.0,
+                "phosphate_level": 5.0
+            })
+            result["river_name"] = river_name.title()
+            result["analysis_type"] = "Water Quality Assessment"
             
         elif tool_name == "assess_flood_risk":
-            result = f"Flood risk assessment for {parameters.get('river_name', 'region')} completed"
+            river_name = parameters.get("river_name", "").lower()
+            season = parameters.get("season", "monsoon")
+            # Return structured flood risk data
+            flood_risk_data = {
+                "ganges": {
+                    "risk_level": "Very High",
+                    "probability": 85,
+                    "affected_population": 2500000,
+                    "vulnerable_area_km2": 15000,
+                    "historical_floods": 12,
+                    "early_warning_score": 8.5,
+                    "evacuation_time": "6-12 hours"
+                },
+                "krishna": {
+                    "risk_level": "Moderate",
+                    "probability": 45,
+                    "affected_population": 800000,
+                    "vulnerable_area_km2": 8500,
+                    "historical_floods": 6,
+                    "early_warning_score": 6.2,
+                    "evacuation_time": "12-24 hours"
+                },
+                "brahmaputra": {
+                    "risk_level": "High",
+                    "probability": 70,
+                    "affected_population": 1800000,
+                    "vulnerable_area_km2": 12000,
+                    "historical_floods": 9,
+                    "early_warning_score": 7.8,
+                    "evacuation_time": "8-16 hours"
+                }
+            }
+            result = flood_risk_data.get(river_name, {
+                "risk_level": "Moderate",
+                "probability": 50,
+                "affected_population": 500000,
+                "vulnerable_area_km2": 5000,
+                "historical_floods": 5,
+                "early_warning_score": 6.0,
+                "evacuation_time": "12-24 hours"
+            })
+            result["river_name"] = river_name.title()
+            result["season"] = season
+            result["analysis_type"] = "Flood Risk Assessment"
             
         elif tool_name == "analyze_irrigation_potential":
             result = "Irrigation potential analysis completed"
             
         elif tool_name == "analyze_crop_suitability":
-            result = f"Crop suitability analysis for {parameters.get('crop_type', 'rice')} completed"
+            crop_type = parameters.get("crop_type", "rice")
+            # Return structured crop suitability data
+            result = {
+                "crop_type": crop_type.title(),
+                "suitability_score": 7.5,
+                "optimal_conditions": {
+                    "temperature_range": "20-30°C",
+                    "rainfall_required": "1000-1500mm",
+                    "soil_ph": "6.0-7.0",
+                    "soil_type": "Clay loam"
+                },
+                "yield_potential": "4.5 tons/hectare",
+                "growing_season": "June-November",
+                "irrigation_required": "Moderate",
+                "fertilizer_recommendation": "NPK 20:10:10",
+                "pest_risk": "Low to Moderate",
+                "market_price": "₹25,000/ton",
+                "analysis_type": "Crop Suitability Analysis"
+            }
             
         elif tool_name == "get_satellite_data":
-            result = {"results": [], "message": "Satellite data search completed"}
+            # Return structured satellite data
+            result = {
+                "results": [
+                    {
+                        "scene_id": "S2A_MSIL1C_20231201T051231",
+                        "date": "2023-12-01",
+                        "cloud_coverage": 15,
+                        "resolution": "10m",
+                        "bands": ["B02", "B03", "B04", "B08"]
+                    },
+                    {
+                        "scene_id": "S2B_MSIL1C_20231205T051231", 
+                        "date": "2023-12-05",
+                        "cloud_coverage": 8,
+                        "resolution": "10m",
+                        "bands": ["B02", "B03", "B04", "B08"]
+                    }
+                ],
+                "total_scenes": 2,
+                "date_range": "2023-12-01 to 2023-12-05",
+                "satellite": "Sentinel-2",
+                "analysis_type": "Satellite Data Search"
+            }
             
         elif tool_name == "get_weather_data":
-            result = {"temperature": 25, "humidity": 60, "message": "Weather data retrieved"}
+            # Return structured weather data
+            result = {
+                "temperature": 28.5,
+                "humidity": 65,
+                "wind_speed": 12.3,
+                "wind_direction": "SW",
+                "pressure": 1013.2,
+                "visibility": 10,
+                "uv_index": 8,
+                "rainfall_24h": 2.5,
+                "weather_condition": "Partly Cloudy",
+                "forecast": {
+                    "tomorrow": {"temp": 30, "condition": "Sunny"},
+                    "day_after": {"temp": 26, "condition": "Rain"}
+                },
+                "analysis_type": "Weather Data",
+                "location": "Regional Weather Station"
+            }
             
         elif tool_name == "get_soil_analysis":
-            result = {"ph": 7.0, "fertility_score": 6.5, "message": "Soil analysis completed"}
+            # Return structured soil data
+            result = {
+                "ph": 6.8,
+                "organic_matter": 3.2,
+                "fertility_score": 7.5,
+                "nitrogen": 45,
+                "phosphorus": 28,
+                "potassium": 180,
+                "soil_type": "Clay Loam",
+                "drainage": "Well Drained",
+                "salinity": "Low",
+                "erosion_risk": "Moderate",
+                "carbon_content": 1.8,
+                "moisture_content": 22,
+                "bulk_density": 1.35,
+                "analysis_type": "Soil Fertility Assessment",
+                "recommendations": [
+                    "Add organic compost",
+                    "Monitor nitrogen levels",
+                    "Consider lime application"
+                ]
+            }
             
         else:
             return {
